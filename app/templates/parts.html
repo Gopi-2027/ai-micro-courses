@@ -1,0 +1,19 @@
+{% macro token() %}<input type="hidden" name="csrf" value="{{ csrf() }}">{% endmacro %}
+
+{% macro pager(rows, endpoint) %}
+{% if rows.pages > 1 %}
+<nav class="pager" aria-label="Pages">
+  {% if rows.has_prev %}<a href="{{ url_for(endpoint, page=rows.prev_num, **kwargs) }}">&larr; Previous</a>{% endif %}
+  <span class="muted">Page {{ rows.page }} of {{ rows.pages }}</span>
+  {% if rows.has_next %}<a href="{{ url_for(endpoint, page=rows.next_num, **kwargs) }}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro levelChoice(id, chosen) %}
+<select id="{{ id }}" name="{{ id }}">
+  {% for lvl in levels %}
+  <option value="{{ lvl }}" {% if chosen == lvl %}selected{% endif %}>{{ lvl }}</option>
+  {% endfor %}
+</select>
+{% endmacro %}
