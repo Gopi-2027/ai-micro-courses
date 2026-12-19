@@ -1,0 +1,80 @@
+{
+  "tuning": {
+    "text": "AI leadership starts with understanding what AI can and cannot do. Current systems predict likely text and patterns, so they can be wrong and must be checked by a person.\n\nResponsible adoption needs governance. Every AI output used in a course should be reviewed by a human before it reaches learners, and decisions about learners must never be automated.\n\nData protection matters. Only approved, non-confidential material should be used, and personal data should be kept to a minimum.\n\nA balance sheet lists a company's assets, liabilities and equity. Budgets plan spending for the coming year and are compared with actual costs every month.",
+    "covered": [
+      "What does a balance sheet list?",
+      "Who must check AI output?",
+      "Why should AI output be reviewed by a human?",
+      "What is a budget?",
+      "What data should be kept to a minimum?",
+      "Can decisions about learners be automated?",
+      "What is AI?",
+      "What do budgets plan?",
+      "How often are budgets compared with costs?",
+      "What kind of material is allowed?",
+      "Why can AI be wrong?",
+      "What do current systems predict?"
+    ],
+    "missing": [
+      "What is the capital of France?",
+      "How do I calculate depreciation?",
+      "Who invented the balance sheet?",
+      "What year was the company founded?",
+      "How much does governance cost a company?",
+      "Which company sells approved material?",
+      "What colour is a balance sheet?",
+      "How many learners reach the course?",
+      "What is double entry bookkeeping?",
+      "What software should a company use for budgets?",
+      "When was responsible adoption invented?",
+      "How do I reset my password?"
+    ]
+  },
+  "check": {
+    "text": "Version control records every change to a project. A commit is a saved snapshot of the files, with a short message explaining why the change was made. Branches let people work on separate features without affecting the main code.\n\nA pull request asks the team to review a branch before it is merged. Reviewers look for bugs, unclear names and missing tests. Small pull requests are reviewed faster than large ones.\n\nUnit tests check one function at a time. Integration tests check that several parts work together. Tests should run automatically whenever code is pushed.\n\nLearning objectives describe what a learner will be able to do after a lesson. Good objectives use measurable verbs such as explain, build or compare. Formative assessment gives feedback during learning, while summative assessment measures achievement at the end.\n\nShort videos hold attention better than long lectures. Most learners stop watching after 6 minutes. Captions help people who are deaf and people studying in a second language.\n\nSQL is used to query relational databases. A primary key identifies each row in a table. An index makes searches faster but slows down writes.",
+    "covered": [
+      "What is a commit?",
+      "What does a commit message explain?",
+      "Why do people use branches?",
+      "What does a pull request ask for?",
+      "What do reviewers look for?",
+      "Are small pull requests reviewed faster?",
+      "What is a unit test?",
+      "What do integration tests check?",
+      "When should tests run?",
+      "What are learning objectives?",
+      "Which verbs should objectives use?",
+      "What is formative assessment?",
+      "What does summative assessment measure?",
+      "How many minutes do learners watch?",
+      "Who do captions help?",
+      "What is SQL used for?",
+      "What does a primary key identify?",
+      "What does an index do?",
+      "How can I make searches faster?",
+      "What is version control?"
+    ],
+    "missing": [
+      "Who created version control?",
+      "How much does a pull request cost?",
+      "What is a merge conflict?",
+      "Which company owns SQL?",
+      "How do I install a unit test framework?",
+      "What is a foreign key?",
+      "How many branches can a project have?",
+      "What colour should captions be?",
+      "What is the best laptop for learners?",
+      "When was the first commit made?",
+      "What salary does a reviewer earn?",
+      "How do I delete a table?",
+      "Which country uses formative assessment most?",
+      "What is blended learning?",
+      "Who won the football match?",
+      "What is the fastest database index type?",
+      "How do I record short videos?",
+      "Is summative assessment required by law?",
+      "What is Python used for?",
+      "How do I reset a primary key?"
+    ]
+  }
+}
