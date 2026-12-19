@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "parts.html" import token %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <h1>Micro-Courses</h1>
+  <p class="muted">Sign in to the prototype.</p>
+  <form method="post">{{ token() }}
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" maxlength="120" autocomplete="username" required autofocus>
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" autocomplete="current-password" required>
+    <button type="submit" class="btn">Log in</button>
+  </form>
+  {% if config.DEMO %}
+  <p class="muted gap">
+    Test accounts (run <code>python seed.py</code> first), password <code>{{ demo.PASSWORD }}</code>:<br>
+    {% for name, email, role in demo.ACCOUNTS %}{{ email }} ({{ role }}){% if not loop.last %}<br>{% endif %}{% endfor %}
+  </p>
+  {% endif %}
+</div>
+{% endblock %}
