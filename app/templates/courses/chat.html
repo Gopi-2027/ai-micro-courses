@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, pager %}
+{% block title %}Ask - {{ course.title }}{% endblock %}
+{% block content %}
+<h1>Ask about {{ course.title }}</h1>
+<p class="muted">
+  {% if course.materials %}
+    Answers come only from the {{ plural(course.materials|length, "material") }} uploaded for this course. If they don't cover your question, you'll get a fallback message instead of a guess.
+  {% else %}
+    No material has been uploaded for this course yet, so every question will fall back to "not enough evidence."
+  {% endif %}
+</p>
+{% if config.APIKEY %}
+<p class="note">Your question and matching course text are sent to Google's AI. Don't include personal details.</p>
+{% endif %}
+
+<form method="post" class="field">{{ token() }}
+  <label for="question">Your question</label>
+  <textarea id="question" name="question" rows="2" maxlength="{{ longest }}" placeholder="Ask something about this course's material" required></textarea>
+  <button type="submit" class="btn">Ask</button>
+</form>
+
+<h2>Your questions, newest first</h2>
+<ul class="list-plain">
+{% for entry in history %}
+  <li>
+    <strong>You:</strong> {{ entry.question }}
+    <p class="body"><strong>{{ 'Fallback' if entry.usedFallback else 'Answer' }}:</strong> {{ entry.answer }}</p>
+    <span class="muted">{% if entry.usedFallback or entry.topScore %}{{ (100 * entry.topScore)|round|int }}% of your key words found{% else %}Found by meaning{% endif %}{% if entry.matchedMaterialTitle %} &middot; source: {{ entry.matchedMaterialTitle }}{% endif %} &middot; {{ entry.createdAt.strftime('%Y-%m-%d %H:%M') }}</span>
+  </li>
+{% else %}
+  <li class="muted">No questions asked yet.</li>
+{% endfor %}
+</ul>
+{{ pager(history, 'chat.ask', courseId=course.id) }}
+
+<p><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}">&larr; Back to course</a></p>
+{% endblock %}
