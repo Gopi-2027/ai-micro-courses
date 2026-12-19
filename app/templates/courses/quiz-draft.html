@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "parts.html" import token %}
+{% block title %}Review quiz draft{% endblock %}
+{% block content %}
+<h1>Quiz draft <span class="pill draft">v{{ draft.version }} &middot; {{ draft.source }}</span></h1>
+<p class="muted">For module "{{ module.title }}" in "{{ course.title }}".</p>
+
+{% if draft.status != 'draft' %}
+<p class="pill {{ draft.status }}">This draft was already {{ draft.status }}.</p>
+{% else %}
+<form method="post" action="{{ url_for('drafts.approveQuiz', courseId=course.id, moduleId=module.id, draftId=draft.id) }}">{{ token() }}
+  {% for q in questions %}
+  {% set qi = loop.index0 %}
+  <fieldset class="panel">
+    <legend>Question {{ loop.index }}</legend>
+    <label for="question{{ qi }}">Wording</label>
+    <input type="text" id="question{{ qi }}" name="questionText" value="{{ q.question }}">
+    {% for opt in q.options %}
+    <div class="option">
+      <label><input type="radio" name="correctIndex{{ qi }}" value="{{ loop.index0 }}" {% if loop.index0 == q.correctIndex %}checked{% endif %}> Correct</label>
+      <input type="text" name="option{{ qi }}" value="{{ opt }}" aria-label="Question {{ qi + 1 }}, option {{ loop.index }}">
+    </div>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+  <p class="muted">Check the "Correct" answer for each question and edit the wording before approving - this is a draft, not a validated quiz. Clear an option to remove it, or clear a question's wording to leave the question out.</p>
+  <button type="submit" class="btn">Approve quiz</button>
+</form>
+
+<div class="panel gap">
+  <h2>Reject this draft</h2>
+  <form method="post" action="{{ url_for('drafts.rejectQuiz', courseId=course.id, moduleId=module.id, draftId=draft.id) }}">{{ token() }}
+    <label for="comment">Comment (required)</label>
+    <textarea id="comment" name="comment" rows="2" placeholder="Why doesn't this draft work?" required></textarea>
+    <button type="submit" class="btn danger">Reject draft</button>
+  </form>
+</div>
+{% endif %}
+
+<p><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}">&larr; Back to course</a></p>
+{% endblock %}

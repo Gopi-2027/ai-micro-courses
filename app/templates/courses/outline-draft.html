@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "parts.html" import token %}
+{% block title %}Review outline draft{% endblock %}
+{% block content %}
+<h1>Outline draft <span class="pill draft">v{{ draft.version }} &middot; {{ draft.source }}</span></h1>
+<p class="muted">For "{{ course.title }}". Generated from topic "{{ draft.inputTopic }}", level {{ draft.inputLevel }}, goals: {{ draft.inputGoals or '—' }}.</p>
+
+{% if draft.status != 'draft' %}
+<p class="pill {{ draft.status }}">This draft was already {{ draft.status }}.</p>
+{% else %}
+<form method="post" action="{{ url_for('drafts.approveOutline', courseId=course.id, draftId=draft.id) }}">{{ token() }}
+  {% for module in draft.modulesJson %}
+  <div class="panel">
+    <label for="title{{ loop.index }}">Module {{ loop.index }} title</label>
+    <input type="text" id="title{{ loop.index }}" name="title" value="{{ module.title }}" maxlength="200">
+    <label for="summary{{ loop.index }}">Module {{ loop.index }} summary</label>
+    <textarea id="summary{{ loop.index }}" name="summary" rows="2">{{ module.summary }}</textarea>
+  </div>
+  {% endfor %}
+  <p class="muted">Edit anything above before approving - this is a draft, not final content. Clear a title to leave that module out. Approving adds these as real modules on the course.</p>
+  <button type="submit" class="btn">Approve &amp; add as modules</button>
+</form>
+
+<div class="panel gap">
+  <h2>Reject this draft</h2>
+  <form method="post" action="{{ url_for('drafts.rejectOutline', courseId=course.id, draftId=draft.id) }}">{{ token() }}
+    <label for="comment">Comment (required)</label>
+    <textarea id="comment" name="comment" rows="2" placeholder="Why doesn't this draft work?" required></textarea>
+    <button type="submit" class="btn danger">Reject draft</button>
+  </form>
+</div>
+{% endif %}
+
+<p><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}">&larr; Back to course</a></p>
+{% endblock %}
