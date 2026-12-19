@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% if recommendation %}
+<div class="panel">
+  <h2>Recommended next step</h2>
+  <p>{{ recommendation.reason }}</p>
+  {% if recommendation.course and recommendation.module %}
+  <ol>
+    {% for m in recommendation.modules %}<li>{{ m.title }}</li>{% endfor %}
+  </ol>
+  <a href="{{ url_for('courses.viewCourse', courseId=recommendation.course.id) }}" class="btn small">
+    Go to "{{ recommendation.module.title }}" in {{ recommendation.course.title }}
+  </a>
+  {% elif not current_user.profile %}
+  <a href="{{ url_for('profile.edit') }}" class="btn small">Set up your profile</a>
+  {% endif %}
+</div>
+{% endif %}
+
+<h1>Your courses</h1>
+<p class="muted">Published micro-courses you can access.</p>
+
+{% for course in courses %}
+<div class="course-card">
+  <h2>{{ course.title }}</h2>
+  <span class="pill {{ course.level|lower }}">{{ course.level }}</span>
+  <p>{{ course.description }}</p>
+  <a href="{{ url_for('courses.viewCourse', courseId=course.id) }}" class="btn small" aria-label="Open {{ course.title }}">Open</a>
+  <a href="{{ url_for('chat.ask', courseId=course.id) }}" class="btn ghost small" aria-label="Ask about {{ course.title }}">Ask a question</a>
+</div>
+{% else %}
+<p class="muted">Nothing published yet — check back soon.</p>
+{% endfor %}
+{% endblock %}

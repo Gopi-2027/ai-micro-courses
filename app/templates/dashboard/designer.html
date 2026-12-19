@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Your courses</h1>
+  <a href="{{ url_for('courses.newCourse') }}" class="btn">+ New course</a>
+</div>
+
+<div class="wide">
+<table>
+  <thead><tr><th>Title</th><th>Level</th><th>Status</th><th>Modules</th><th></th></tr></thead>
+  <tbody>
+  {% for course in courses %}
+    <tr>
+      <td>{{ course.title }}</td>
+      <td>{{ course.level }}</td>
+      <td><span class="pill {{ course.status }}">{{ course.statusLabel }}</span></td>
+      <td>{{ course.modules|length }}</td>
+      <td><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}" class="btn ghost small" aria-label="Open {{ course.title }}">Open</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">You haven't started a course yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

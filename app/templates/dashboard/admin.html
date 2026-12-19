@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>All courses</h1>
+<div class="wide">
+<table>
+  <thead><tr><th>Title</th><th>Designer</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for course in courses %}
+    <tr>
+      <td>{{ course.title }}</td>
+      <td>{{ course.creator.name }}</td>
+      <td><span class="pill {{ course.status }}">{{ course.statusLabel }}</span></td>
+      <td><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}" class="btn ghost small" aria-label="Open {{ course.title }}">Open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="grid-2">
+  <div>
+    <h2>Users</h2>
+    <div class="wide">
+<table>
+      <thead><tr><th>Name</th><th>Role</th></tr></thead>
+      <tbody>
+      {% for user in users %}
+        <tr><td>{{ user.name }}</td><td>{{ user.roleLabel }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+</div>
+    <a href="{{ url_for('admin.users') }}" class="btn small">Manage users</a>
+  </div>
+  <div>
+    <h2>Recent activity</h2>
+    <ul class="list-plain">
+    {% for entry in recentLogs %}
+      <li>
+        <strong>{{ entry.actor.name if entry.actor else 'system' }}</strong> &ndash; {{ entry.action }}
+        {% if entry.details %}({{ entry.details }}){% endif %}
+        <br><span class="muted">{{ entry.createdAt.strftime('%Y-%m-%d %H:%M') }}</span>
+      </li>
+    {% endfor %}
+    </ul>
+    <a href="{{ url_for('admin.auditLog') }}" class="btn ghost small">Full audit log</a>
+  </div>
+</div>
+{% endblock %}

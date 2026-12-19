@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Awaiting your review</h1>
+<div class="wide">
+<table>
+  <thead><tr><th>Title</th><th>Designer</th><th>Modules</th><th></th></tr></thead>
+  <tbody>
+  {% for course in review %}
+    <tr>
+      <td>{{ course.title }}</td>
+      <td>{{ course.creator.name }}</td>
+      <td>{{ course.modules|length }}</td>
+      <td><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}" class="btn small" aria-label="Review {{ course.title }}">Review</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">Nothing waiting on you right now.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Published</h2>
+<div class="wide">
+<table>
+  <thead><tr><th>Title</th><th>Designer</th><th></th></tr></thead>
+  <tbody>
+  {% for course in published %}
+    <tr>
+      <td>{{ course.title }}</td>
+      <td>{{ course.creator.name }}</td>
+      <td><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}" class="btn ghost small" aria-label="View {{ course.title }}">View</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="3" class="muted">Nothing published yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
