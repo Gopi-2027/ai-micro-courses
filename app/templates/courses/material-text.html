@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ material.title }}{% endblock %}
+{% block content %}
+<h1>{{ material.title }}</h1>
+<p class="muted">{{ material.filename }} &middot; for {{ course.title }}</p>
+<div class="panel body">{{ material.rawText }}</div>
+<p><a href="{{ url_for('materials.materials', courseId=course.id) }}">&larr; Back to materials</a></p>
+{% endblock %}

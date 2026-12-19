@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "parts.html" import token %}
+{% block title %}Materials - {{ course.title }}{% endblock %}
+{% block content %}
+<h1>Course material <span class="muted">for {{ course.title }}</span></h1>
+<p class="muted">The chatbot only answers from what is uploaded here. Each file is split into chunks and indexed for search.</p>
+
+<div class="wide">
+<table>
+  <thead><tr><th>Title</th><th>File</th><th>Chunks</th><th>Uploaded by</th><th></th></tr></thead>
+  <tbody>
+  {% for m, chunks in rows %}
+    <tr>
+      <td><a href="{{ url_for('materials.readMaterial', courseId=course.id, materialId=m.id) }}">{{ m.title }}</a></td>
+      <td>{{ m.filename }}</td>
+      <td>{{ chunks }}</td>
+      <td>{{ m.uploadedBy.name if m.uploadedBy }}</td>
+      <td>
+        {% if canEdit %}
+        <form method="post" action="{{ url_for('materials.deleteMaterial', courseId=course.id, materialId=m.id) }}">{{ token() }}
+          <button type="submit" class="btn danger small" aria-label="Remove {{ m.title }}">Remove</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No material uploaded yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if waiting %}
+<p class="note">Chunks not ready for meaning search: {{ waiting }}. The chatbot finds these by matching words.{% if canEdit %} Preparing them sends their text to Google's AI.{% endif %}</p>
+{% if canEdit %}
+<form method="post" class="field" action="{{ url_for('materials.prepareSearch', courseId=course.id) }}">{{ token() }}
+  <button type="submit" class="btn">Prepare the rest</button>
+</form>
+{% endif %}
+{% elif config.APIKEY and rows %}
+<p class="muted">Meaning search is ready, so questions can use different words from the material.</p>
+{% endif %}
+
+{% if canEdit %}
+<div class="panel">
+  <h2>Upload material</h2>
+  {% if config.APIKEY %}
+  <p class="note">What you upload here is sent to Google's AI to prepare the search. Don't include personal or confidential details.</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">{{ token() }}
+    <label for="title">Title</label>
+    <input type="text" id="title" name="title" maxlength="200" required>
+    <label for="file">File (.txt, .md or .pdf, up to 5 MB)</label>
+    <input type="file" id="file" name="file" accept=".txt,.md,.pdf">
+    <label for="pastedText">Or paste text directly</label>
+    <textarea id="pastedText" name="pastedText" rows="6" placeholder="Paste approved course material here instead of uploading a file"></textarea>
+    <button type="submit" class="btn">Upload &amp; index</button>
+  </form>
+</div>
+{% endif %}
+
+<p><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}">&larr; Back to course</a></p>
+{% endblock %}
