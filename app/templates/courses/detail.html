@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, levelChoice %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div>
+    <h1>{{ page.title }} <span class="pill {{ course.status }}">{{ course.statusLabel }}</span></h1>
+    <p class="muted">Level: {{ page.level }} &middot; Designer: {{ course.creator.name }}</p>
+    <p>{{ page.description }}</p>
+  </div>
+  <div class="actions">
+    <a href="{{ url_for('chat.ask', courseId=course.id) }}" class="btn ghost small">Ask about this course</a>
+    <a href="{{ url_for('materials.materials', courseId=course.id) }}" class="btn ghost small">Materials ({{ page.materials|length }})</a>
+    {% if canEdit %}
+    <a href="{{ url_for('courses.editCourse', courseId=course.id) }}" class="btn ghost small">Edit course</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if course.live and course.status != 'published' %}
+<p class="note">Learners still see the version approved earlier. What you see here is the next version, which they cannot open until a sponsor approves it.</p>
+{% endif %}
+
+{% if outlineDrafts %}
+<div class="panel">
+  <h2>Outline drafts awaiting review</h2>
+  <ul class="list-plain">
+  {% for draft in outlineDrafts %}
+    <li>
+      v{{ draft.version }} &middot; {{ draft.source }} &middot; {{ plural(draft.modulesJson|length, "proposed module") }}
+      <a href="{{ url_for('drafts.reviewOutline', courseId=course.id, draftId=draft.id) }}" class="btn small" aria-label="Review outline draft {{ draft.version }}">Review</a>
+    </li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="row">
+  <h2>Modules</h2>
+  {% if canEdit %}
+  <a href="{{ url_for('courses.newModule', courseId=course.id) }}" class="btn small">+ Add module</a>
+  {% endif %}
+</div>
+
+<ol class="list-plain">
+  {% for module in page.modules %}
+  <li>
+    <div class="row">
+      <div>
+        <strong>{{ loop.index }}. {{ module.title }}</strong>
+        <p class="muted body">{{ module.content }}</p>
+      </div>
+      {% if canEdit %}
+      <div class="actions">
+        <a href="{{ url_for('courses.editModule', courseId=course.id, moduleId=module.id) }}" class="btn ghost small" aria-label="Edit {{ module.title }}">Edit</a>
+        {% if not loop.first %}
+        <form method="post" action="{{ url_for('courses.raiseModule', courseId=course.id, moduleId=module.id) }}">{{ token() }}
+          <button type="submit" class="btn ghost small" aria-label="Move {{ module.title }} up">Move up</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('courses.removeModule', courseId=course.id, moduleId=module.id) }}">{{ token() }}
+          <button type="submit" class="btn ghost small" aria-label="Remove {{ module.title }}">Remove</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="actions">
+      {% if module.quizId %}
+      <a href="{{ url_for('drafts.viewQuiz', courseId=course.id, moduleId=module.id) }}" class="pill published">Quiz: {{ plural(module.questions, "question") }}</a>
+      {% endif %}
+      {% if module.id in quizDrafts %}
+      <a href="{{ url_for('drafts.reviewQuiz', courseId=course.id, moduleId=module.id, draftId=quizDrafts[module.id].id) }}" class="pill review">Quiz draft v{{ quizDrafts[module.id].version }} awaiting review</a>
+      {% elif canEdit %}
+      <form method="post" action="{{ url_for('drafts.generateQuiz', courseId=course.id, moduleId=module.id) }}" class="inline">{{ token() }}
+        <label for="numQuestions{{ module.id }}">Questions</label>
+        <input type="number" id="numQuestions{{ module.id }}" name="numQuestions" value="3" min="1" max="6">
+        <button type="submit" class="btn ghost small">{{ 'Generate a replacement quiz (AI)' if module.quizId else 'Generate quiz draft (AI)' }}</button>
+      </form>
+      {% endif %}
+    </div>
+  </li>
+  {% else %}
+  <li class="muted">No modules added yet.</li>
+  {% endfor %}
+</ol>
+
+{% if canEdit %}
+<div class="panel">
+  <h2>Generate outline draft (AI)</h2>
+  <p class="muted">Proposes module titles and summaries from a topic and goals. Nothing is added to the course until you review and approve it.</p>
+  <form method="post" action="{{ url_for('drafts.generateOutline', courseId=course.id) }}">{{ token() }}
+    <label for="topic">Topic</label>
+    <input type="text" id="topic" name="topic" value="{{ page.title }}" maxlength="200">
+    <label for="goals">Learner goals</label>
+    <textarea id="goals" name="goals" rows="2" maxlength="1000" placeholder="What should learners be able to do afterwards?">{{ page.description }}</textarea>
+    <div class="grid-2">
+      <div>
+        <label for="level">Level</label>
+        {{ levelChoice('level', page.level) }}
+      </div>
+      <div>
+        <label for="numModules">Number of modules</label>
+        <input type="number" id="numModules" name="numModules" value="4" min="1" max="8">
+      </div>
+    </div>
+    <button type="submit" class="btn">Generate draft outline</button>
+  </form>
+</div>
+{% endif %}
+
+{% if canSubmit %}
+<form method="post" action="{{ url_for('courses.submitCourse', courseId=course.id) }}">{{ token() }}
+  <button type="submit" class="btn">Submit for sponsor review</button>
+</form>
+{% endif %}
+
+{% if current_user.role == 'sponsor' and course.status == 'review' %}
+<div class="panel">
+  <h2>Review decision</h2>
+  <p class="muted">You are approving the modules, quizzes and chatbot materials shown on this page.</p>
+  <form method="post">{{ token() }}
+    <input type="hidden" name="seen" value="{{ seen }}">
+    <label for="comment">Validation comment</label>
+    <textarea id="comment" name="comment" rows="2" placeholder="Feedback for the course designer"></textarea>
+    <button type="submit" formaction="{{ url_for('courses.publishCourse', courseId=course.id) }}" class="btn">Approve &amp; publish</button>
+    <button type="submit" formaction="{{ url_for('courses.rejectCourse', courseId=course.id) }}" class="btn danger">Send back to draft</button>
+  </form>
+</div>
+{% endif %}
+
+{% if current_user.role == 'sponsor' and (course.live or course.status == 'published') %}
+<div class="panel">
+  <h2>Take offline</h2>
+  <form method="post" action="{{ url_for('courses.unpublishCourse', courseId=course.id) }}">{{ token() }}
+    <label for="reason">Reason (required)</label>
+    <textarea id="reason" name="comment" rows="2" required></textarea>
+    <button type="submit" class="btn danger">Take course offline</button>
+  </form>
+</div>
+{% endif %}
+
+{% if course.reviewComments %}
+<h2>Review history</h2>
+<ul class="list-plain">
+  {% for c in course.reviewComments %}
+  <li>
+    <strong>{{ c.author.name }}</strong>
+    <span class="pill {{ c.decision }}">{{ c.decision or 'note' }}</span>
+    <span class="muted">&middot; {{ c.createdAt.strftime('%Y-%m-%d %H:%M') }}</span>
+    <p class="body">{{ c.comment }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "parts.html" import token %}
+{% block title %}Quiz - {{ module.title }}{% endblock %}
+{% block content %}
+<h1>Quiz: {{ module.title }} <span class="pill draft">v{{ quiz.version }}</span></h1>
+<p class="muted">Part of "{{ course.title }}". {% if current_user.role == 'learner' %}This is a self-check, not a formal grade.{% endif %}</p>
+
+{% if current_user.role == 'learner' %}
+  {% if lastAttempt %}
+  <div class="panel">
+    <strong>Your last attempt: {{ lastAttempt.correctCount }}/{{ lastAttempt.totalCount }} ({{ lastAttempt.scorePct }}%)</strong>
+    <p class="muted body">Your answers and the correct answers are marked below.</p>
+  </div>
+  {% endif %}
+  {% if myAttempts %}
+  <div class="panel">
+    <h2>Your attempts</h2>
+    <ul class="list-plain">
+    {% for a in myAttempts %}
+      <li>v{{ a.quiz.version }} &middot; {{ a.correctCount }}/{{ a.totalCount }} ({{ a.scorePct }}%) <span class="muted">&middot; {{ a.createdAt.strftime('%Y-%m-%d %H:%M') }}</span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('drafts.attemptQuiz', courseId=course.id, moduleId=module.id) }}">{{ token() }}
+    {% for q in quiz.questions %}
+    {% set picked = lastAttempt.answersJson[loop.index0] if lastAttempt %}
+    <fieldset class="panel">
+      <legend>{{ loop.index }}. {{ q.questionText }}</legend>
+      {% for opt in q.optionsJson %}
+      <label class="choice">
+        <input type="radio" name="answer{{ q.id }}" value="{{ loop.index0 }}" required>
+        {{ opt }}
+        {% if lastAttempt and loop.index0 == q.correctIndex %}<span class="pill approved">correct answer</span>{% endif %}
+        {% if loop.index0 == picked %}<span class="pill {{ 'approved' if picked == q.correctIndex else 'rejected' }}">your answer</span>{% endif %}
+      </label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <button type="submit" class="btn">Submit answers</button>
+  </form>
+
+{% else %}
+<ol class="list-plain">
+{% for q in quiz.questions %}
+  <li>
+    <strong>{{ loop.index }}. {{ q.questionText }}</strong>
+    <ul class="list-plain">
+    {% for opt in q.optionsJson %}
+      <li>
+        {{ opt }}
+        {% if loop.index0 == q.correctIndex %}
+        <span class="pill approved">correct</span>
+        {% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </li>
+{% endfor %}
+</ol>
+{% endif %}
+
+<p><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}">&larr; Back to course</a></p>
+{% endblock %}

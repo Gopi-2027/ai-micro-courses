@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "parts.html" import token %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div>
+    <h1>{{ page.title }}</h1>
+    <p class="muted">Level: {{ page.level }} &middot; Designer: {{ page.creator.name }}</p>
+    <p>{{ page.description }}</p>
+  </div>
+  <a href="{{ url_for('chat.ask', courseId=page.id) }}" class="btn ghost small">Ask about this course</a>
+</div>
+
+<h2>Modules</h2>
+<ol class="list-plain">
+  {% for module in page.modules %}
+  <li>
+    <div class="row">
+      <div>
+        <strong>{{ loop.index }}. {{ module.title }}</strong>
+        <p class="muted body">{{ module.content }}</p>
+      </div>
+      {% if module.id in done %}
+      <span class="pill approved">completed</span>
+      {% else %}
+      <form method="post" action="{{ url_for('courses.completeModule', courseId=page.id, moduleId=module.id) }}">{{ token() }}
+        <button type="submit" class="btn ghost small" aria-label="Mark {{ module.title }} complete">Mark complete</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if module.quizId %}
+    <a href="{{ url_for('drafts.viewQuiz', courseId=page.id, moduleId=module.id) }}" class="pill published">Quiz: {{ plural(module.questions, "question") }}</a>
+    {% endif %}
+  </li>
+  {% else %}
+  <li class="muted">No modules added yet.</li>
+  {% endfor %}
+</ol>
+{% endblock %}

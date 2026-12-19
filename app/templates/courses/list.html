@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "parts.html" import pager %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Courses</h1>
+  {% if current_user.role in ['designer', 'admin'] %}
+  <a href="{{ url_for('courses.newCourse') }}" class="btn">+ New course</a>
+  {% endif %}
+</div>
+<div class="wide">
+<table>
+  <thead><tr><th>Title</th><th>Level</th><th>Status</th><th>Designer</th><th></th></tr></thead>
+  <tbody>
+  {% for course in shown %}
+    <tr>
+      <td>{{ course.title }}</td>
+      <td>{{ course.level }}</td>
+      <td><span class="pill {{ course.status }}">{{ course.statusLabel }}</span></td>
+      <td>{{ course.creator.name }}</td>
+      <td><a href="{{ url_for('courses.viewCourse', courseId=course.id) }}" class="btn ghost small" aria-label="Open {{ course.title }}">Open</a></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">Nothing to show.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(courses, 'courses.listCourses') }}
+{% endblock %}

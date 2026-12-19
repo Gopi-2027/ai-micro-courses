@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, levelChoice %}
+{% block title %}{{ 'Edit' if course else 'New' }} course{% endblock %}
+{% block content %}
+<h1>{{ 'Edit course' if course else 'New course' }}</h1>
+<form method="post" class="field">{{ token() }}
+  <label for="title">Title</label>
+  <input type="text" id="title" name="title" value="{{ fields.title or '' }}" maxlength="200" required>
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="3">{{ fields.description or '' }}</textarea>
+  <label for="level">Level</label>
+  {{ levelChoice('level', fields.level) }}
+  <button type="submit" class="btn">Save</button>
+  <a href="{{ url_for('courses.viewCourse', courseId=course.id) if course else url_for('courses.listCourses') }}" class="btn ghost">Cancel</a>
+</form>
+{% endblock %}
