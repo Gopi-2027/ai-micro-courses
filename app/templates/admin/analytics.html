@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<div class="row">
+  <h1>Analytics</h1>
+  <a href="{{ url_for('analytics.export') }}" class="btn">Export evidence pack (.md)</a>
+</div>
+<p class="muted">Numbers to help a person see what's happening - nothing here makes a decision on its own. Generated {{ report.generatedAt.strftime('%Y-%m-%d %H:%M UTC') }}.</p>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>Courses</h2>
+    <ul class="list-plain">
+      <li>Draft: {{ report.courseCounts.get('draft', 0) }}</li>
+      <li>In review: {{ report.courseCounts.get('review', 0) }}</li>
+      <li>Published: {{ report.courseCounts.get('published', 0) }}</li>
+      <li>Total modules: {{ report.moduleCount }}</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h2>Users</h2>
+    <ul class="list-plain">
+    {% for role, count in report.userCounts.items() %}
+      <li>{{ labels.get(role, role) }}: {{ count }}</li>
+    {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>Material &amp; chatbot</h2>
+    <ul class="list-plain">
+      <li>Materials uploaded: {{ report.materialCount }}</li>
+      <li>Chunks indexed: {{ report.chunkCount }}</li>
+      <li>Chatbot queries: {{ report.chatStats.total }}</li>
+      <li>Fallback rate: {{ report.chatStats.fallbackRate }}% ({{ report.chatStats.fallback }} of {{ report.chatStats.total }})</li>
+    </ul>
+    <div class="wide">
+<table>
+      <thead><tr><th>Course</th><th>Queries</th><th>Fallbacks</th></tr></thead>
+      <tbody>
+      {% for row in report.chatStats.byCourse %}
+        <tr><td>{{ row.course }}</td><td>{{ row.queries }}</td><td>{{ row.fallbacks }}</td></tr>
+      {% else %}
+        <tr><td colspan="3" class="muted">No chatbot activity yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+</div>
+  </div>
+
+  <div class="panel">
+    <h2>Progress &amp; governance</h2>
+    <ul class="list-plain">
+      <li>Module completions recorded: {{ report.completionCount }}</li>
+      <li>Review comments logged: {{ report.reviewCommentCount }}</li>
+      <li>Audit log entries: {{ report.auditLogCount }}</li>
+    </ul>
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('admin.auditLog') }}" class="btn ghost small">View full audit log</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="panel">
+    <h2>Progress by course</h2>
+    <div class="wide">
+<table>
+      <thead><tr><th>Course</th><th>Modules</th><th>Learners</th><th>Completions</th><th>Finished</th></tr></thead>
+      <tbody>
+      {% for row in report.progress %}
+        <tr><td>{{ row.course }}</td><td>{{ row.modules }}</td><td>{{ row.learners }}</td><td>{{ row.completions }} of {{ row.possible }}</td><td>{{ row.finished }}</td></tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">No published courses yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+</div>
+  </div>
+  <div class="panel">
+    <h2>Usage by action</h2>
+    <div class="wide">
+<table>
+      <thead><tr><th>Action</th><th>Count</th></tr></thead>
+      <tbody>
+      {% for action, count in report.usage %}
+        <tr><td>{{ action }}</td><td>{{ count }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Quiz outcomes</h2>
+  <div class="wide">
+<table>
+    <thead><tr><th>Module</th><th>Attempts</th><th>Avg score</th><th>Weak topics (&lt;50% correct)</th></tr></thead>
+    <tbody>
+    {% for outcome in report.quizOutcomes %}
+      <tr>
+        <td>{{ outcome.module.title }} v{{ outcome.version }}</td>
+        <td>{{ outcome.attempts }}</td>
+        <td>{{ outcome.avgScore ~ '%' if outcome.avgScore is not none else '—' }}</td>
+        <td class="weak">
+          {% for w in outcome.weakQuestions %}
+          <div class="muted">{{ w.question }} ({{ w.correctRate }}% correct, {{ plural(w.attempts, "attempt") }}{{ ", too few to be sure" if w.early }})</div>
+          {% else %}
+          —
+          {% endfor %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">No quizzes published yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+</div>
+{% endblock %}

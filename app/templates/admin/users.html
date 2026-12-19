@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "parts.html" import token, pager %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+<div class="wide">
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Access</th><th>Reset password</th></tr></thead>
+  <tbody>
+  {% for user in people %}
+    <tr>
+      <td>{{ user.name }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.roleLabel }}</td>
+      <td>
+        {% if user.id == current_user.id %}
+        You
+        {% else %}
+        <form method="post" action="{{ url_for('admin.switchAccess', userId=user.id) }}">{{ token() }}
+          <button type="submit" class="btn ghost small" aria-label="{{ 'Enable' if user.disabled else 'Disable' }} {{ user.name }}">{{ 'Enable' if user.disabled else 'Disable' }}</button>
+        </form>
+        {% endif %}
+      </td>
+      <td>
+        <form method="post" action="{{ url_for('admin.resetPassword', userId=user.id) }}" class="inline">{{ token() }}
+          <input type="password" name="password" minlength="{{ shortest }}" autocomplete="new-password" aria-label="New password for {{ user.name }}" required>
+          <button type="submit" class="btn ghost small" aria-label="Reset password for {{ user.name }}">Reset</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ pager(people, 'admin.users') }}
+
+<h2>Add user</h2>
+<form method="post" class="field">{{ token() }}
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name" maxlength="120" required>
+  <label for="email">Email</label>
+  <input type="email" id="email" name="email" maxlength="120" required>
+  <label for="password">Password (at least {{ shortest }} characters)</label>
+  <input type="password" id="password" name="password" minlength="{{ shortest }}" autocomplete="new-password" required>
+  <label for="role">Role</label>
+  <select id="role" name="role">
+    {% for r in roles %}
+    <option value="{{ r }}">{{ labels[r] }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="btn">Create user</button>
+</form>
+{% endblock %}
